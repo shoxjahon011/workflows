@@ -1,1 +1,29 @@
 
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fayllarni joylash
+        run: |
+          mkdir -p app/src/main/java/uz/viki
+          cp workflows/settings.gradle workflows/build.gradle .
+          cp workflows/app-build.gradle app/build.gradle
+          cp workflows/AndroidManifest.xml app/src/main/
+          cp workflows/*.java app/src/main/java/uz/viki/
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - name: O'zbek tili modeli
+        run: |
+          curl -fLO https://alphacephei.com/vosk/models/vosk-model-small-uz-0.22.zip
+          unzip -q vosk-model-small-uz-0.22.zip
+          mkdir -p app/src/main/assets
+          mv vosk-model-small-uz-0.22 app/src/main/assets/model
+          echo uz-0.22 > app/src/main/assets/model/uuid
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: Viki-apk, path: app/build/outputs/apk/debug/app-debug.apk }
