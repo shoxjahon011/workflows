@@ -5,6 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fayllarni joylash
+        run: |
+          W=.github/workflows
+          mkdir -p app/src/main/java/uz/viki
+          cp $W/settings.gradle $W/build.gradle .
+          cp $W/app-build.gradle app/build.gradle
+          cp $W/AndroidManifest.xml app/src/main/
+          cp $W/*.java app/src/main/java/uz/viki/
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
